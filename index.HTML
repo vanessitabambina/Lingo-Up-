@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LingoUp Ultimate AI Edition 🚀</title>
+    <!-- Librería de Confetti para celebraciones premium -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f1f5f9 0%, #cbd5e1 100%);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-border: rgba(255, 255, 255, 0.6);
+            --shadow: 0 30px 60px rgba(15, 23, 42, 0.08);
+            --accent: #6366f1;
+        }
+
+        .dark-theme {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --card-bg: rgba(30, 41, 59, 0.85);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            --accent: #818cf8;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            transition: background 0.5s ease, color 0.3s ease;
+            overflow-x: hidden;
+            box-sizing: border-box;
+        }
+
+        .header-system {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .top-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-header-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Botón de cambio de tema */
+        .theme-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            box-shadow: var(--shadow);
+            transition: all 0.2s ease;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+        .theme-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Badge de Perfil Interactivo en la Cabecera */
+        .user-profile-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 6px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+        .user-profile-badge:hover {
+            transform: scale(1.05);
+        }
+        .user-avatar { font-size: 1.4rem; }
+        .user-name { font-size: 0.9rem; }
+
+        .top-bar {
+            display: none; 
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .score-box, .lives-box, .timer-box {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 10px 18px;
+            border-radius: 50px;
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow);
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lives-box { color: #ef4444; display: none; }
+        .timer-box { color: #f59e0b; display: none; }
+
+        .progress-container {
+            flex-grow: 1;
+            height: 10px;
+            background: rgba(148, 163, 184, 0.2);
+            border-radius: 50px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #6366f1, #10b981);
+            border-radius: 50px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* PANTALLA DE BIENVENIDA (ONBOARDING) */
+        .onboarding-container {
+            max-width: 500px;
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            padding: 40px 30px;
+            border-radius: 32px;
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow);
+            text-align: center;
+            box-sizing: border-box;
+            animation: onboardingEntry 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+        }
+
+        @keyframes onboardingEntry { from { opacity: 0; transform: scale(0.9) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+        .nickname-input {
+            width: 100%;
+            max-width: 320px;
+            padding: 14px 20px;
+            font-size: 1.1rem;
+            border-radius: 16px;
+            border: 2px solid rgba(148, 163, 184, 0.3);
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            outline: none;
+            font-weight: 700;
+            text-align: center;
+            transition: border-color 0.2s;
+            margin-top: 15px;
+        }
+        .nickname-input:focus {
+            border-color: var(--accent);
+        }
+
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .avatar-option {
+            font-size: 2.2rem;
+            padding: 8px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: rgba(148, 163, 184, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 55px; height: 55px;
+            margin: auto;
+        }
+        .avatar-option:hover {
+            transform: scale(1.1);
+            background: rgba(148, 163, 184, 0.15);
+        }
+        .avatar-option.selected {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, 0.15);
+            transform: scale(1.18);
+        }
+
+        /* MODAL DE EDICIÓN FLOTANTE */
+        .profile-modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+
+        /* DISEÑO DE PANEL DIVIDIDO DEL HUB DASHBOARD */
+        .main-panel {
+            max-width: 1000px;
+            width: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            padding: 35px 25px;
+            border-radius: 32px;
+            border: 1px solid var(--card-border);
+            box-shadow: var(--shadow);
+            text-align: center;
+            box-sizing: border-box;
+            transition: background 0.3s ease;
+        }
+
+        /* CABECERA INTEGRADA AL PANEL PRINCIPAL */
+        .menu-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid rgba(148, 163, 184, 0.15);
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 850px) {
+            .menu-header-row {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        .menu-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin: 0;
+            background: linear-gradient(45deg, #4f46e5, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1.5px;
+        }
+
+        .section-divider {
+            text-align: left;
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid rgba(148, 163, 184, 0.15);
+            padding-bottom: 8px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 15px;
+        }
+
+        .split-column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        @media (max-width: 850px) {
+            .dashboard-grid { 
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+        }
+
+        .category-column-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            max-height: 520px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        /* Estilo elegante para la barra de scroll de categorías */
+        .category-column-grid::-webkit-scrollbar { width: 6px; }
+        .category-column-grid::-webkit-scrollbar-track { background: rgba(148, 163, 184, 0.05); border-radius: 10px; }
+        .category-column-grid::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 10px; }
+
+        .category-card {
+            border: none;
+            border-radius: 18px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .category-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.06);
+        }
+
+        .category-emoji { font-size: 1.6rem; }
+        .category-info-box { text-align: left; }
+        .category-info-box h3 { margin: 0; font-size: 0.95rem; font-weight: 700; }
+        .category-info-box p { margin: 0; font-size: 0.75rem; color: var(--text-muted); }
+
+        .quiz-card { border-left: 4px solid var(--accent); }
+        .cat-challenge { 
+            background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%); 
+            color: white; 
+            justify-content: center; 
+            padding: 16px;
+            border: none;
+            font-weight: 700;
+        }
+
+        /* CONTENEDORES DE LAS VISTAS ACTIVAS */
+        .app-container {
+            display: none;
+            max-width: 480px;
+            width: 100%;
+        }
+
+        .card-face {
+            width: 100%;
+            border-radius: 32px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            padding: 35px 25px;
+            box-sizing: border-box;
+            box-shadow: var(--shadow);
+            text-align: center;
+            position: relative;
+        }
+
+        /* CONTENIDO DE LAS TARJETAS */
+        .vocab-word { font-size: 2.5rem; font-weight: 800; margin: 0; letter-spacing: -1px; }
+        .vocab-translation {
+            font-size: 1rem;
+            color: var(--accent);
+            margin: 6px 0 15px 0;
+            font-weight: 700;
+            background: rgba(99, 102, 241, 0.1);
+            display: inline-block;
+            padding: 4px 18px;
+            border-radius: 50px;
+        }
+
+        .vocab-definition {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            line-height: 1.5;
+            margin-bottom: 20px;
+            padding: 16px;
+            border-radius: 18px;
+            background: rgba(148, 163, 184, 0.06);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .image-container {
+            width: 100%;
+            height: 200px;
+            border-radius: 22px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5.5rem;
+        }
+
+        .mode-title-badge {
+            background: var(--text-main);
+            color: var(--card-bg);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .radar-mic-container {
+            display: none; 
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .giant-mic-btn {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            border: none;
+            font-size: 2.8rem;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);
+            z-index: 2;
+        }
+
+        .radar-pulse {
+            position: absolute;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: rgba(245, 158, 11, 0.4);
+            z-index: 1;
+            animation: pulseRadar 1.8s infinite ease-out;
+        }
+
+        @keyframes pulseRadar {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.8); opacity: 0; }
+        }
+
+        .wave-visualizer {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            height: 30px;
+            margin-top: 15px;
+        }
+
+        .wave-bar {
+            width: 4px;
+            height: 8px;
+            background: #d97706;
+            border-radius: 50px;
+            animation: bounceWave 0.5s ease-in-out infinite alternate;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.15s; }
+
+        @keyframes bounceWave { from { height: 6px; } to { height: 28px; } }
+
+        .listening-text { margin-top: 10px; font-weight: 700; font-size: 0.95rem; color: #d97706; }
+
+        .back-write-container { display: none; width: 100%; text-align: center; }
+        .back-write-container input {
+            width: 90%;
+            padding: 14px;
+            font-size: 1.2rem;
+            border: 2px solid rgba(148, 163, 184, 0.3);
+            border-radius: 16px;
+            outline: none;
+            text-align: center;
+            font-weight: 700;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+        }
+
+        .back-verify-btn {
+            margin-top: 15px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            background: rgba(148, 163, 184, 0.08);
+            padding: 8px 12px;
+            border-radius: 20px;
+            gap: 8px;
+        }
+
+        .action-icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.4rem;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cancel-back-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+        }
+
+        .feedback-overlay {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: none;
+            z-index: 10;
+        }
+        .fb-success { background: #dcfce7; color: #14532d; }
+        .fb-error { background: #fee2e2; color: #991b1b; }
+
+        .shake { animation: shakeAnim 0.4s ease; }
+        @keyframes shakeAnim { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        .streak-fire { display: none; font-size: 2rem; text-align: center; }
+
+        /* ================= PANEL LATERAL DEL AI TUTOR ================= */
+        .ai-tutor-drawer {
+            position: fixed;
+            top: 0; right: -400px;
+            width: 380px; height: 100%;
+            background: var(--card-bg);
+            backdrop-filter: blur(35px);
+            -webkit-backdrop-filter: blur(35px);
+            box-shadow: -10px 0 40px rgba(0,0,0,0.15);
+            border-left: 1px solid var(--card-border);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            box-sizing: border-box;
+        }
+
+        .ai-tutor-drawer.open { right: 0; }
+
+        .tutor-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tutor-header h3 { margin: 0; font-size: 1.2rem; font-weight: 800; }
+        .close-tutor-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-main); }
+
+        .tutor-chat-history {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* DISEÑO DE FILA Y GLOBOS DE CONVERSACIÓN DEL TUTOR DE IA */
+        .chat-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            margin-bottom: 4px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .row-tutor { justify-content: flex-start; }
+        .row-student { justify-content: flex-end; }
+
+        .chat-bubble {
+            max-width: 72%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            font-weight: 600;
+            word-wrap: break-word;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+
+        .bubble-tutor {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--text-main);
+            border-bottom-left-radius: 4px;
+        }
+
+        .bubble-student {
+            background: var(--accent);
+            color: white;
+            border-bottom-right-radius: 4px;
+            position: relative;
+        }
+
+        /* Avatar externo del chat */
+        .chat-avatar-outside {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: rgba(148, 163, 184, 0.12);
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .ai-feature-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            justify-content: center;
+        }
+
+        .ai-badge-btn {
+            background: linear-gradient(135deg, #10b981 0%, #6366f1 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+        }
+        .ai-badge-btn:hover { transform: scale(1.03); }
+    </style>
+</head>
+<body>
+
+<!-- PANTALLA DE SELECCIÓN DE AVATAR (ONBOARDING INICIAL SIMPLIFICADO) -->
+<div id="onboarding-screen" class="onboarding-container">
+    <h2 style="font-size: 2.2rem; font-weight: 800; margin: 0 0 10px 0; background: linear-gradient(45deg, #4f46e5, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Create Your Avatar</h2>
+    <p style="color: var(--text-muted); font-size: 0.95rem; font-weight: 600; margin-bottom: 20px;">Choose a profile animal and enter your nickname to start participating!</p>
+    
+    <input type="text" id="onboarding-nickname" class="nickname-input" placeholder="Your Nickname" maxlength="15">
+    
+    <div class="avatar-grid" id="onboarding-avatar-grid">
+        <!-- Renderizado dinámicamente -->
+    </div>
+    
+    <button class="back-verify-btn" style="width: 100%; margin-top: 10px;" onclick="saveOnboardingProfile()">Let's Go! 🚀</button>
+</div>
+
+<!-- MODAL SIMPLIFICADO DE EDICIÓN DE PERFIL (ILIMITADAS VECES) -->
+<div id="profile-edit-modal" class="profile-modal-overlay">
+    <div class="onboarding-container" style="background: var(--card-bg); border: 1px solid var(--card-border);">
+        <h2 style="font-size: 1.8rem; font-weight: 800; margin: 0 0 5px 0;">Edit Profile</h2>
+        <p style="color: var(--text-muted); font-size: 0.85rem; font-weight: 600;">Update your nickname and avatar anytime!</p>
+        
+        <input type="text" id="edit-nickname-field" class="nickname-input" placeholder="Update Nickname" maxlength="15">
+        
+        <div class="avatar-grid" id="edit-avatar-grid">
+            <!-- Renderizado dinámicamente -->
+        </div>
+        
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button class="back-verify-btn" style="flex:1; background: #64748b;" onclick="closeProfileModal()">Cancel</button>
+            <button class="back-verify-btn" style="flex:1; background: var(--accent);" onclick="saveProfileEdit()">Save 💾</button>
+        </div>
+    </div>
+</div>
+
+<!-- CONTENEDOR GLOBAL DE LA CABECERA (DURANTE ESTUDIOS O QUIZZES) -->
+<div class="header-system" id="top-system-container" style="display: none;">
+    <div class="top-row">
+        <div id="streak-banner" class="streak-fire">🔥</div>
+    </div>
+    
+    <div id="top-bar" class="top-bar">
+        <div class="timer-box" id="timer-box">⏱️ <span id="timer-count">30</span>s</div>
+        <div class="progress-container">
+            <div id="p-bar" class="progress-bar"></div>
+        </div>
+        <div id="lives-display" class="lives-box">❤️ ❤️ ❤️</div>
+        <div class="score-box">⭐ <span id="score-count">0</span></div>
+    </div>
+</div>
+
+<!-- HUB PRINCIPAL (CABECERA INTEGRADA AL LADO DEL TÍTULO) -->
+<div id="main-menu" class="main-panel" style="display: none;">
+    <div class="menu-header-row">
+        <h1 class="menu-title">LingoUp Lab</h1>
+        
+        <div class="action-header-group">
+            <!-- Badge de Perfil Interactivo de Avatar Simple -->
+            <div class="user-profile-badge" onclick="openProfileModal()">
+                <span class="user-avatar" id="menu-avatar-badge">🦊</span>
+                <span class="user-name" id="menu-name-badge">Learner</span>
+            </div>
+            <!-- BOTÓN DEL TUTOR DE IA INTEGRADO JUNTO AL TÍTULO -->
+            <button class="theme-btn" onclick="toggleTutorDrawer()" style="background: linear-gradient(135deg, #10b981 0%, #6366f1 100%); color: white; border: none; display: flex; align-items: center; gap: 6px;">
+                Ask AI Tutor 👩‍🏫
+            </button>
+            <!-- BOTÓN DE CAMBIO DE TEMA JUNTO AL TÍTULO -->
+            <button class="theme-btn" onclick="toggleTheme()">🌓 Theme</button>
+        </div>
+    </div>
+
+    <div style="text-align: left; margin-bottom: 20px; font-weight: 700; opacity: 0.9;">⭐ Total Stars: <span id="menu-stars">0</span></div>
+    
+    <div class="dashboard-grid">
+        <!-- LABORATORIO DE ESTUDIO -->
+        <div class="split-column">
+            <div class="section-divider">📚 Study Lab</div>
+            <div class="category-column-grid">
+                <button class="category-card" onclick="startStudyModule('animals')">
+                    <div class="category-emoji">🦁</div>
+                    <div class="category-info-box"><h3>Animals</h3><p>Review vocabulary & audio</p></div>
+                </button>
+                <button class="category-card" onclick="startStudyModule('clothes')">
+                    <div class="category-emoji">👖</div>
+                    <div class="category-info-box"><h3>Clothes</h3><p>Garments & dressing terms</p></div>
+                </button>
+                <button class="category-card" onclick="startStudyModule('nature')">
+                    <div class="category-emoji">🌲</div>
+                    <div class="category-info-box"><h3>Nature</h3><p>Landscapes & wildlife terms</p></div>
+                </button>
+                <button class="category-card" onclick="startStudyModule('weather')">
+                    <div class="category-emoji">⚡</div>
+                    <div class="category-info-box"><h3>Weather</h3><p>Climatic systems & state</p></div>
+                </button>
+                <button class="category-card" onclick="startStudyModule('vegetables')">
+                    <div class="category-emoji">🥕</div>
+                    <div class="category-info-box"><h3>Vegetables</h3><p>Greens, roots & healthy crops</p></div>
+                </button>
+                <button class="category-card" onclick="startStudyModule('fruit')">
+                    <div class="category-emoji">🍎</div>
+                    <div class="category-info-box"><h3>Fruit</h3><p>Orchard sweets & berries</p></div>
+                </button>
+                <button class="category-card" onclick="startStudyModule('sports')">
+                    <div class="category-emoji">⚽</div>
+                    <div class="category-info-box"><h3>Sports</h3><p>Athletics & physical games</p></div>
+                </button>
+                <button class="category-card" onclick="startStudyModule('kitchen')">
+                    <div class="category-emoji">🥄</div>
+                    <div class="category-info-box"><h3>Kitchen Utensils</h3><p>Cooking tools & dining objects</p></div>
+                </button>
+                <button class="category-card" onclick="startStudyModule('professions')">
+                    <div class="category-emoji">🧑‍⚕️</div>
+                    <div class="category-info-box"><h3>Professions</h3><p>Jobs, careers & workplaces</p></div>
+                </button>
+                <button class="category-card" onclick="startStudyModule('transport')">
+                    <div class="category-emoji">🚗</div>
+                    <div class="category-info-box"><h3>Transport</h3><p>Vehicles & travel vessels</p></div>
+                </button>
+            </div>
+        </div>
+
+        <!-- ARENA DE DESAFÍOS (QUIZZES) -->
+        <div class="split-column">
+            <div class="section-divider">🎮 Challenge Arena</div>
+            <div class="category-column-grid">
+                <button class="category-card quiz-card" onclick="startQuizLevel('easy')">
+                    <div class="category-emoji">🟢</div>
+                    <div class="category-info-box"><h3>Level 1: Visual Spelling (Easy)</h3><p>Spell in English based on Emojis</p></div>
+                </button>
+                <button class="category-card quiz-card" onclick="startQuizLevel('medium')">
+                    <div class="category-emoji">🟡</div>
+                    <div class="category-info-box"><h3>Level 2: Voice Phonetics (Medium)</h3><p>Pronounce English definitions</p></div>
+                </button>
+                <button class="category-card quiz-card" onclick="startQuizLevel('hard')">
+                    <div class="category-emoji">🔴</div>
+                    <div class="category-info-box"><h3>Level 3: Survival Mix (Hard)</h3><p>Mixed challenges + 30s Countdown</p></div>
+                </button>
+                
+                <button class="category-card cat-challenge" onclick="startChallengeMode()">
+                    <span>🔥 MIXED ULTRA CHALLENGE</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- VIEWPORT: MODULO DE ESTUDIO -->
+<div id="study-box" class="app-container">
+    <div class="card-face">
+        <!-- Integración con AI Tutor -->
+        <div class="ai-feature-row">
+            <button class="ai-badge-btn" id="open-tutor-btn"> Ask AI Tutor 👩‍🏫</button>
+        </div>
+
+        <div class="image-container" id="study-img"></div>
+
+        <h2 class="vocab-word" id="study-title"></h2>
+        <div class="vocab-translation" id="study-trans"></div>
+        <div class="vocab-definition" id="study-def"></div>
+
+        <div class="action-bar">
+            <button class="action-icon-btn" onclick="changeStudyCard(-1)">◀</button>
+            <button class="action-icon-btn" style="color: #10b981; font-size:1.8rem;" id="study-voice-btn">🔊</button>
+            <button class="action-icon-btn" onclick="changeStudyCard(1)">▶</button>
+        </div>
+        <button class="cancel-back-btn" style="background:#64748b;" onclick="goToMenu()">🏠 End Review</button>
+    </div>
+</div>
+
+<!-- VIEWPORT: MÓDULO DE QUIZ -->
+<div id="quiz-box" class="app-container">
+    <div class="feedback-overlay" id="global-feedback"></div>
+    <div class="card-face" id="quiz-card-shake-layer">
+        
+        <!-- Header del módulo activo con avatar de emoji simple -->
+        <div style="display:flex; justify-content:center; margin-bottom:15px;">
+            <div class="user-profile-badge" style="background:var(--card-bg);">
+                <span class="user-avatar" id="dash-avatar">🦊</span>
+                <span class="user-name" id="dash-name">Learner</span>
+            </div>
+        </div>
+
+        <div class="mode-title-badge" id="quiz-mode-badge">Quiz Mode</div>
+        
+        <div id="quiz-def-hint" class="vocab-definition" style="width:100%; text-align:center;">Definición</div>
+        <div id="quiz-emoji-hint" style="font-size: 5.5rem; margin-bottom:10px;">❓</div>
+
+        <!-- Componente de Voz -->
+        <div class="radar-mic-container" id="radar-component">
+            <div class="radar-pulse"></div>
+            <button class="giant-mic-btn" id="giant-microphone">🎙️</button>
+            <div class="wave-visualizer" id="audio-wave-anim">
+                <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+            </div>
+            <div class="listening-text" id="listening-state-text">Tap Mic & Answer</div>
+        </div>
+
+        <!-- Componente de Escritura -->
+        <div class="back-write-container" id="write-component">
+            <input type="text" id="game-write-input" placeholder="Type answer in English...">
+            <br>
+            <button class="back-verify-btn" id="game-write-verify">Verify ⚡</button>
+        </div>
+
+        <!-- RECUADRO DE PISTA INTERACTIVA -->
+        <div id="quiz-hint-text" style="margin: 15px 0; padding: 12px; border-radius: 14px; background: rgba(99, 102, 241, 0.1); border: 1px dashed var(--accent); font-weight: 700; color: var(--text-main); display: none;"></div>
+
+        <!-- BOTONES DE SOPORTE FLEXIBLES -->
+        <div style="display: flex; gap: 10px; margin-top: 15px; width: 100%;">
+            <button class="btn-card" style="flex: 1; background: rgba(148, 163, 184, 0.15); color: var(--text-main); justify-content: center; padding: 12px 10px; border-radius: 15px; border: 1px solid rgba(148,163,184,0.3); font-weight:700; cursor:pointer;" id="quiz-hint-btn" onclick="getQuizHint()">🔍 Get Hint (-1 Life)</button>
+            <button class="btn-card" style="flex: 1; background: rgba(148, 163, 184, 0.15); color: var(--text-main); justify-content: center; padding: 12px 10px; border-radius: 15px; border: 1px solid rgba(148,163,184,0.3); font-weight:700; cursor:pointer;" id="quiz-reveal-btn" onclick="revealQuizAnswer()">💡 Reveal (-1 Life)</button>
+        </div>
+
+        <button class="cancel-back-btn" onclick="goToMenu()">❌ Forfeit Quiz</button>
+    </div>
+</div>
+
+<!-- GLOBAL VICTORY PANEL -->
+<div id="victory-panel" class="main-panel" style="display:none; max-width:480px;">
+    <div style="font-size:5rem; margin-bottom:15px;" id="victory-icon">🏆</div>
+    <h2 id="victory-headline" style="font-size:1.8rem; margin:0 0 10px 0;">Outstanding!</h2>
+    <p id="victory-text" style="color:var(--text-muted); margin-bottom:25px;">Module completely cleared.</p>
+    <button class="back-verify-btn" style="margin:0 auto;" onclick="goToMenu()">Back to Hub</button>
+</div>
+
+<!-- ================= AI TUTOR DRAWER PANEL ================= -->
+<div class="ai-tutor-drawer" id="ai-tutor-drawer">
+    <div class="tutor-header">
+        <h3>👩‍🏫 AI Tutor - LingoUp</h3>
+        <button class="close-tutor-btn" onclick="toggleTutorDrawer()">×</button>
+    </div>
+    <div class="tutor-chat-history" id="tutor-chat-box">
+        <div class="chat-row row-tutor">
+            <div class="chat-avatar-outside">👩‍🏫</div>
+            <div class="chat-bubble bubble-tutor">
+                Hello! I am your personal English tutor. You can ask me absolutely anything about English grammar, phrases, pronunciation or translation!
+            </div>
+        </div>
+    </div>
+    <div class="tutor-input-area">
+        <input type="text" id="tutor-user-input" placeholder="Ask your tutor..." onkeypress="handleTutorKeyPress(event)">
+        <button class="tutor-send-btn" onclick="sendMsgToTutor()">➔</button>
+    </div>
+</div>
+
+<script>
+    const apiKey = "";
+    
+    // Dataset con 10 categorías y 15 conceptos más descriptivos por categoría (150 palabras totales)
+    const dataset = {
+        animals: [
+            { word: "Lion", translation: "León", combo: "🦁", def: "A large, powerful wild cat that lives in groups called prides. The male has a huge mane.", bg: "#fef9c3" },
+            { word: "Shark", translation: "Tiburón", combo: "🦈", def: "A large fish with sharp teeth and a prominent dorsal fin, known as an ocean hunter.", bg: "#e0f2fe" },
+            { word: "Monkey", translation: "Mono", combo: "🐒", def: "A clever mammal with a long tail that loves to climb trees and eat tropical fruits.", bg: "#ccfbf1" },
+            { word: "Eagle", translation: "Águila", combo: "🦅", def: "A large bird of prey with magnificent eyesight and strong wings that soars high.", bg: "#fef3c7" },
+            { word: "Elephant", translation: "Elefante", combo: "🐘", def: "The largest living land mammal, distinguished by a long trunk and large tusks.", bg: "#f1f5f9" },
+            { word: "Giraffe", translation: "Jirafa", combo: "🦒", def: "A tall African mammal with an exceptionally long neck and patterned coat.", bg: "#fef9c3" },
+            { word: "Wolf", translation: "Lobo", combo: "🐺", def: "A wild carnivorous mammal of the dog family, living and hunting in packs.", bg: "#e2e8f0" },
+            { word: "Dolphin", translation: "Delfín", combo: "🐬", def: "An intelligent marine mammal known for its playful behavior and friendly nature.", bg: "#e0f2fe" },
+            { word: "Tiger", translation: "Tigre", combo: "🐯", def: "A large solitary cat with a yellow-brown coat striped with black vertical bands.", bg: "#ffedd5" },
+            { word: "Bear", translation: "Oso", combo: "🐻", def: "A large, heavy mammal with thick fur and a very short tail, fond of wild honey.", bg: "#fae8ff" },
+            { word: "Chameleon", translation: "Camaleón", combo: "🦎", def: "A small slow-moving lizard with a prehensile tail, long tongue, and the ability to change color.", bg: "#dcfce7" },
+            { word: "Platypus", translation: "Ornitorrinco", combo: "🦆", def: "A semiaquatic egg-laying mammal native to eastern Australia, with a duck-like bill and webbed feet.", bg: "#ccfbf1" },
+            { word: "Kangaroo", translation: "Canguro", combo: "🦘", def: "A large herbivorous marsupial with a long powerful tail and strong hind legs for leaping.", bg: "#ffedd5" },
+            { word: "Octopus", translation: "Pulpo", combo: "🐙", def: "A sea creature with a soft oval body and eight long tentacles with double rows of suckers.", bg: "#fae8ff" },
+            { word: "Cheetah", translation: "Guepardo", combo: "🐆", def: "A large slender wild cat with a yellowish-brown spotted coat, famous for being the fastest land animal.", bg: "#ffedd5" }
+        ],
+        clothes: [
+            { word: "Shirt", translation: "Camisa", combo: "👔", def: "A garment for the upper part of the body, usually with a collar and buttons down the front.", bg: "#f3e8ff" },
+            { word: "Pants", translation: "Pantalones", combo: "👖", def: "An outer garment covering the body from the waist down, with a separate part for each leg.", bg: "#e0f2fe" },
+            { word: "Jacket", translation: "Chaqueta", combo: "🧥", def: "A mid-length garment worn on the upper body for defense against chilly wind.", bg: "#ffedd5" },
+            { word: "Dress", translation: "Vestido", combo: "👗", def: "A one-piece garment for women or girls that covers the body and hangs down over the legs.", bg: "#fce7f3" },
+            { word: "Shoes", translation: "Zapatos", combo: "👞", def: "Heavy coverings for the feet, typically made of leather, with a thick sturdy sole.", bg: "#f1f5f9" },
+            { word: "Hat", translation: "Sombrero", combo: "🎩", def: "A shaped covering for the head worn for warmth, sun shelter, or fashion styles.", bg: "#fae8ff" },
+            { word: "Socks", translation: "Calcetines", combo: "🧦", def: "Soft pieces of clothing worn on your feet inside your daily shoes.", bg: "#dbeafe" },
+            { word: "Gloves", translation: "Guantes", combo: "🧤", def: "Cloth covers for your hands with separate spaces for each individual finger.", bg: "#fee2e2" },
+            { word: "Scarf", translation: "Bufanda", combo: "🧣", def: "A long strip of warm fabric worn around the neck to avoid catch cold.", bg: "#ffedd5" },
+            { word: "Skirt", translation: "Falda", combo: "👗", def: "A separate outer garment hanging from the waist down, worn traditionally by women.", bg: "#fce7f3" },
+            { word: "Raincoat", translation: "Impermeable", combo: "🧥", def: "A water-resistant coat worn to protect the body from rain and wet conditions.", bg: "#e0f2fe" },
+            { word: "Sneakers", translation: "Zapatillas", combo: "👟", def: "Soft athletic shoes with a rubber sole, designed for sports, exercise, or casual wear.", bg: "#dcfce7" },
+            { word: "Bowtie", translation: "Pajarita", combo: "🎀", def: "A necktie in the form of a bow, worn especially by men on formal occasions.", bg: "#fae8ff" },
+            { word: "Sweater", translation: "Suéter", combo: "🧶", def: "A knitted garment with long sleeves, worn over the upper body to keep warm.", bg: "#f3e8ff" },
+            { word: "Boots", translation: "Botas", combo: "🥾", def: "Sturdy footwear covering the foot and ankle, often extending up the leg.", bg: "#ffedd5" }
+        ],
+        nature: [
+            { word: "Volcano", translation: "Volcán", combo: "🌋", def: "A mountain with a large hole at the top through which lava and hot gases erupt.", bg: "#ffe4e6" },
+            { word: "Mountain", translation: "Montaña", combo: "🏔️", def: "A massive landform that rises high above its surroundings, higher than a hill.", bg: "#f1f5f9" },
+            { word: "River", translation: "Río", combo: "🏞️", def: "A large natural stream of water flowing in a channel to the sea or a lake.", bg: "#e0f2fe" },
+            { word: "Forest", translation: "Bosque", combo: "🌲", def: "A large area covered chiefly with dense trees, plants, and wild undergrowth.", bg: "#dcfce7" },
+            { word: "Desert", translation: "Desierto", combo: "🌵", def: "A barren area of landscape where little precipitation occurs, mostly full of sand.", bg: "#fef3c7" },
+            { word: "Ocean", translation: "Océano", combo: "🌊", def: "The vast body of salt water that covers almost three-quarters of the earth.", bg: "#dbeafe" },
+            { word: "Island", translation: "Isla", combo: "🏝️", def: "A piece of isolated land area smaller than a continent, surrounded entirely by water.", bg: "#ccfbf1" },
+            { word: "Cave", translation: "Cueva", combo: "🪨", def: "A natural underground chamber or dark opening in the side of a hill or cliff.", bg: "#e2e8f0" },
+            { word: "Waterfall", translation: "Cascada", combo: "🌊", def: "A cascade of water falling vertically from a steep height into a pool below.", bg: "#e0f2fe" },
+            { word: "Beach", translation: "Playa", combo: "🏖️", def: "A sandy shore area near an ocean, usually packed with wave activities and sunbeams.", bg: "#fef9c3" },
+            { word: "Canyon", translation: "Cañón", combo: "🏜️", def: "A deep gorge with steep sides, typically carved by a flowing river over millions of years.", bg: "#ffedd5" },
+            { word: "Glacier", translation: "Glaciar", combo: "🧊", def: "A slowly moving mass or river of ice formed by the accumulation and compaction of snow on mountains.", bg: "#e0f2fe" },
+            { word: "Swamp", translation: "Pantano", combo: "🐊", def: "An area of low-lying, uncultivated ground where water collects; a forested wetland.", bg: "#dcfce7" },
+            { word: "Geyser", translation: "Gáiser", combo: "♨️", def: "A hot spring in which water intermittently boils, sending a tall column of water and steam into the air.", bg: "#f1f5f9" },
+            { word: "Eclipse", translation: "Eclipse", combo: "🌒", def: "An astronomical event that occurs when an astronomical object is temporarily obscured by a shadow.", bg: "#fae8ff" }
+        ],
+        weather: [
+            { word: "Sunny", translation: "Soleado", combo: "☀️", def: "Bright with light from the sun; completely clear skies with plenty of beautiful light.", bg: "#fef3c7" },
+            { word: "Rainy", translation: "Lluvioso", combo: "🌧️", def: "Having a great deal of rainfall pouring down from the dark cloud layers.", bg: "#dbeafe" },
+            { word: "Windy", translation: "Ventoso", combo: "💨", def: "Exposed to strong currents of wind; weather where hats fly away easily.", bg: "#f1f5f9" },
+            { word: "Snowy", translation: "Nevado", combo: "❄️", def: "Weather characterized by snowfall, freezing temperatures, and ice sheets.", bg: "#e0f2fe" },
+            { word: "Cloudy", translation: "Nublado", combo: "☁️", def: "Overcast or covered with visible masses of water droplets floating in the sky.", bg: "#e2e8f0" },
+            { word: "Stormy", translation: "Tormentoso", combo: "⚡", def: "A heavy atmospheric disturbance with thunder, intense lightning, and severe rain.", bg: "#ffe4e6" },
+            { word: "Foggy", translation: "Neblinoso", combo: "🌫️", def: "Full of thick clouds close to the land surface that reduces horizontal visibility.", bg: "#f1f5f9" },
+            { word: "Icy", translation: "Gélido", combo: "🧊", def: "Extremely cold weather where liquids freeze solid instantly on external pathways.", bg: "#ccfbf1" },
+            { word: "Warm", translation: "Cálido", combo: "🌤️", def: "A comfortable, mild heat level between cool temperatures and hot seasons.", bg: "#ffedd5" },
+            { word: "Tornado", translation: "Tornado", combo: "🌪️", def: "A destructive, rotating vortex of violent winds shaped like a funnel cloud.", bg: "#cbd5e1" },
+            { word: "Blizzard", translation: "Ventisca", combo: "❄️", def: "A severe, long-lasting snowstorm characterized by strong sustained winds and low visibility.", bg: "#e0f2fe" },
+            { word: "Drizzle", translation: "Llovizna", combo: "🌧️", def: "Very light rain falling in extremely small, fine droplets.", bg: "#dbeafe" },
+            { word: "Hurricane", translation: "Huracán", combo: "🌀", def: "A massive, violently spinning tropical storm system with winds exceeding seventy-four miles per hour.", bg: "#fee2e2" },
+            { word: "Rainbow", translation: "Arcoíris", combo: "🌈", def: "A beautiful arch of colors in the sky caused by the refraction and dispersion of sunlight in water droplets.", bg: "#fae8ff" },
+            { word: "Hail", translation: "Granizo", combo: "☄️", def: "Precipitation in the form of small, hard pellets of ice falling from powerful storm clouds.", bg: "#e2e8f0" }
+        ],
+        vegetables: [
+            { word: "Carrot", translation: "Zanahoria", combo: "🥕", def: "A tapering orange root vegetable, eaten raw or cooked, famous for improving eyesight.", bg: "#ffedd5" },
+            { word: "Tomato", translation: "Tomate", combo: "🍅", def: "A glossy red, juicy savory item eaten as a core ingredient in fresh salads.", bg: "#ffe4e6" },
+            { word: "Potato", translation: "Patata", combo: "🥔", def: "A starchy plant tuber that grows underground, used worldwide to make crispy french fries.", bg: "#fef9c3" },
+            { word: "Onion", translation: "Cebolla", combo: "🧅", def: "A vegetable with a strong pungent smell and flavor, made of concentric layers that make you cry.", bg: "#fae8ff" },
+            { word: "Lettuce", translation: "Lechuga", combo: "🥬", def: "A cultivated plant with broad green leaves, eaten raw as the main base of salads.", bg: "#dcfce7" },
+            { word: "Garlic", translation: "Ajo", combo: "🧄", def: "A strong-flavored bulbous plant related to the onion, vital in Mediterranean cooking.", bg: "#f1f5f9" },
+            { word: "Broccoli", translation: "Brócoli", combo: "🥦", def: "A cultivated green plant with edible flower heads shaped like tiny green trees.", bg: "#ccfbf1" },
+            { word: "Cucumber", translation: "Pepino", combo: "🥒", def: "A long, green-skinned vegetable with watery flesh, eaten raw in pickling recipes.", bg: "#e8f5e9" },
+            { word: "Pepper", translation: "Pimiento", combo: "🫑", def: "A hollow green, red, or yellow vegetable that can be sweet or extremely spicy.", bg: "#fee2e2" },
+            { word: "Spinach", translation: "Espinaca", combo: "🍃", def: "An edible dark green leafy plant, famous for giving Popeye immense muscle power.", bg: "#dcfce7" },
+            { word: "Eggplant", translation: "Berenjena", combo: "🍆", def: "A purple, glossy vegetable with a spongy, white flesh that is very common in baking recipes.", bg: "#fae8ff" },
+            { word: "Pumpkin", translation: "Calabaza", combo: "🎃", def: "A large rounded orange field fruit with a thick protective rind, famous during autumn.", bg: "#ffedd5" },
+            { word: "Zucchini", translation: "Calabacín", combo: "🥒", def: "A long, green summer squash with a mild flavor, related to pumpkins and cucumbers.", bg: "#dcfce7" },
+            { word: "Asparagus", translation: "Espárrago", combo: "🎋", def: "A long, green spring vegetable consisting of tender spears with pointed, scale-like tips.", bg: "#ccfbf1" },
+            { word: "Cauliflower", translation: "Coliflor", combo: "🥦", def: "A cabbage family vegetable with a compact, white head of undeveloped flower buds.", bg: "#f1f5f9" }
+        ],
+        fruit: [
+            { word: "Apple", translation: "Manzana", combo: "🍎", def: "A round fruit with red, green, or yellow skin and a crisp, white sweet interior.", bg: "#ffe4e6" },
+            { word: "Banana", translation: "Plátano", combo: "🍌", def: "A long curved fruit with a thick yellow skin and soft, sweet flesh inside.", bg: "#fef3c7" },
+            { word: "Orange", translation: "Naranja", combo: "🍊", def: "A round juicy citrus fruit with a bright color skin, very rich in Vitamin C.", bg: "#ffedd5" },
+            { word: "Grapes", translation: "Uvas", combo: "🍇", def: "Small green or purple berries growing in clusters, used extensively to manufacture wine.", bg: "#fae8ff" },
+            { word: "Strawberry", translation: "Fresa", combo: "🍓", def: "A sweet soft red fruit with a seed-studded surface and delicious juice profile.", bg: "#ffe4e6" },
+            { word: "Watermelon", translation: "Sandía", combo: "🍉", def: "A large melon with a hard green rind and sweet, refreshing red watery pulp.", bg: "#ffe4e6" },
+            { word: "Pineapple", translation: "Piña", combo: "🍍", def: "A large tropical fruit with a spiky tough skin and sweet yellow fibrous flesh.", bg: "#fef9c3" },
+            { word: "Lemon", translation: "Limón", combo: "🍋", def: "A yellow oval citrus fruit with a highly acidic, sour juice, used for flavoring.", bg: "#fef9c3" },
+            { word: "Peach", translation: "Melocotón", combo: "🍑", def: "A round stone fruit with juicy yellow flesh and downy, velvety pinkish skin.", bg: "#ffe4e6" },
+            { word: "Mango", translation: "Mango", combo: "🥭", def: "A fleshy, sweet tropical fruit with an oblong shape and a smooth golden skin.", bg: "#ffedd5" },
+            { word: "Avocado", translation: "Aguacate", combo: "🥑", def: "A green pear-shaped fruit with a rough skin, rich creamy flesh, and a single large seed.", bg: "#dcfce7" },
+            { word: "Coconut", translation: "Coco", combo: "🥥", def: "A large oval brown seed with a fibrous husk, hard woody shell, and white edible meat.", bg: "#ffedd5" },
+            { word: "Kiwi", translation: "Kiwi", combo: "🥝", def: "A small oval fruit with a hairy brown skin and bright green flesh dotted with tiny black seeds.", bg: "#ccfbf1" },
+            { word: "Cherry", translation: "Cereza", combo: "🍒", def: "A small, round bright red stone fruit that grows hanging from long double stalks on orchard trees.", bg: "#ffe4e6" },
+            { word: "Pomegranate", translation: "Granada", combo: "🍅", def: "A round reddish fruit with a tough rind, containing hundreds of sweet, juicy red seeds called arils.", bg: "#ffe4e6" }
+        ],
+        sports: [
+            { word: "Soccer", translation: "Fútbol", combo: "⚽", def: "A popular team sport played with a round ball on a green grass field with two goals.", bg: "#dcfce7" },
+            { word: "Basketball", translation: "Baloncesto", combo: "🏀", def: "A game played on a court where players score points by throwing a ball through an elevated hoop.", bg: "#ffedd5" },
+            { word: "Tennis", translation: "Tenis", combo: "🎾", def: "A racket sport that can be played individually against a single opponent or between two teams of two.", bg: "#fef9c3" },
+            { word: "Baseball", translation: "Béisbol", combo: "⚾", def: "A bat-and-ball sport played on a field where players run around four bases to score.", bg: "#f1f5f9" },
+            { word: "Swimming", translation: "Natación", combo: "🏊", def: "The athletic sport or activity of propelling oneself through water using the limbs.", bg: "#e0f2fe" },
+            { word: "Running", translation: "Carrera", combo: "🏃", def: "The action or movement of jogging or sprinting rapidly on foot as a competitive sport.", bg: "#ffe4e6" },
+            { word: "Cycling", translation: "Ciclismo", combo: "🚴", def: "The sport, recreation or transport activity of riding a bicycle on pathways.", bg: "#ccfbf1" },
+            { word: "Boxing", translation: "Boxeo", combo: "🥊", def: "A combat sport in which two people wearing protective gloves throw punches at each other.", bg: "#fee2e2" },
+            { word: "Volleyball", translation: "Voleibol", combo: "🏐", def: "A team sport in which players use their hands to hit a ball back and forth over a high net.", bg: "#e2e8f0" },
+            { word: "Golf", translation: "Golf", combo: "⛳", def: "A precision club-and-ball sport in which players use various clubs to hit balls into holes.", bg: "#dcfce7" },
+            { word: "Archery", translation: "Tiro con arco", combo: "🏹", def: "The sport or skill of shooting arrows with a bow, especially at a target.", bg: "#fae8ff" },
+            { word: "Gymnastics", translation: "Gimnasia", combo: "🤸", def: "Exercises developing or demonstrating physical agility, coordination, and strength.", bg: "#fce7f3" },
+            { word: "Badminton", translation: "Bádminton", combo: "🏸", def: "A game played with rackets in which a shuttlecock is played back and forth across a high net.", bg: "#e2e8f0" },
+            { word: "Marathon", translation: "Maratón", combo: "🏃", def: "A long-distance running race, strictly with an official distance of forty-two kilometers.", bg: "#ffe4e6" },
+            { word: "Athletics", translation: "Atletismo", combo: "🎽", def: "A collection of sporting events that involve competitive running, jumping, throwing, and walking.", bg: "#cbd5e1" }
+        ],
+        kitchen: [
+            { word: "Spoon", translation: "Cuchara", combo: "🥄", def: "An utensil consisting of a small, shallow oval bowl on a handle, used in eating or serving food.", bg: "#f1f5f9" },
+            { word: "Fork", translation: "Tenedor", combo: "🍴", def: "A handheld tool with prongs used for lifting food to the mouth or holding it while cutting.", bg: "#f1f5f9" },
+            { word: "Knife", translation: "Cuchillo", combo: "🔪", def: "A sharp cutting instrument with a steel blade attached to a wooden or plastic handle.", bg: "#f1f5f9" },
+            { word: "Plate", translation: "Plato", combo: "🍽️", def: "A flat, circular container or dish from which food is traditionally served and eaten.", bg: "#e2e8f0" },
+            { word: "Cup", translation: "Taza", combo: "☕", def: "A small bowl-shaped drinking container with a handle, used mainly for warm tea or coffee.", bg: "#ffedd5" },
+            { word: "Pan", translation: "Sartén", combo: "🍳", def: "A wide, shallow metal vessel with a long handle used for frying ingredients on a hot stove.", bg: "#ffe4e6" },
+            { word: "Pot", translation: "Olla", combo: "🍲", def: "A deep, cylindrical container with a lid used for boiling liquids or simmering tasty stews.", bg: "#ffedd5" },
+            { word: "Glass", translation: "Vaso", combo: "🥛", def: "A hard, clear plastic or glass container used for drinking cold water, juice or milk.", bg: "#e0f2fe" },
+            { word: "Kettle", translation: "Tetera", combo: "🫖", def: "A metal or ceramic pot with a lid, spout, and handle, used specifically for boiling tea.", bg: "#ffedd5" },
+            { word: "Toaster", translation: "Tostadora", combo: "🍞", def: "A useful kitchen appliance designed to quickly toast slices of fresh bread.", bg: "#ffedd5" },
+            { word: "Whisk", translation: "Batidor", combo: "🥣", def: "A kitchen tool consisting of a wire loops handle, used for beating eggs or whipping cream.", bg: "#fae8ff" },
+            { word: "Colander", translation: "Colador", combo: "🥣", def: "A bowl with holes in it, used for draining liquids from washed vegetables or cooked pasta.", bg: "#e2e8f0" },
+            { word: "Blender", translation: "Licuadora", combo: "🥤", def: "An electric machine used for mashing, mixing, or turning solid foods into liquid purées.", bg: "#ccfbf1" },
+            { word: "Spatula", translation: "Espátula", combo: "🥄", def: "An implement with a broad, flat, flexible blade, used for mixing, spreading, or lifting food.", bg: "#f1f5f9" },
+            { word: "Grater", translation: "Rallador", combo: "🧀", def: "A metal kitchen tool with sharp-edged holes, used for shredding cheese, vegetables, or spices.", bg: "#ffedd5" }
+        ],
+        professions: [
+            { word: "Doctor", translation: "Médico", combo: "🧑‍⚕️", def: "A qualified practitioner of medicine who diagnoses and treats sick or injured patients.", bg: "#ccfbf1" },
+            { word: "Teacher", translation: "Profesor", combo: "👩‍🏫", def: "A professional educator who helps students acquire essential knowledge, skills or virtues.", bg: "#fae8ff" },
+            { word: "Firefighter", translation: "Bombero", combo: "🧑‍🚒", def: "A brave public servant trained to extinguish hazardous fires and rescue victims from danger.", bg: "#fee2e2" },
+            { word: "Police", translation: "Policía", combo: "👮", def: "A civil force of state officers responsible for maintaining law and public safety.", bg: "#e0f2fe" },
+            { word: "Chef", translation: "Chef", combo: "🧑‍🍳", def: "A highly professional, skilled cook who oversees food preparation in restaurants.", bg: "#ffedd5" },
+            { word: "Pilot", translation: "Piloto", combo: "🧑‍✈️", def: "An aviation expert licensed to operate the complex controls of a passenger aircraft.", bg: "#e2e8f0" },
+            { word: "Artist", translation: "Artista", combo: "🎨", def: "A creative person who produces fine arts such as paintings, drawings or sculptures.", bg: "#fae8ff" },
+            { word: "Engineer", translation: "Ingeniero", combo: "👷", def: "A specialist who designs, builds, or maintains engines, public works or digital systems.", bg: "#f1f5f9" },
+            { word: "Musician", translation: "Músico", combo: "🎸", def: "A talented person who composes, conducts or performs beautifully on musical instruments.", bg: "#fef3c7" },
+            { word: "Astronaut", translation: "Astronauta", combo: "🧑‍🚀", def: "A trained space explorer who travels beyond the Earth to conduct orbital scientific missions.", bg: "#e2e8f0" },
+            { word: "Detective", translation: "Detective", combo: "🕵️", def: "A person, especially a police officer, whose occupation is to investigate and solve crimes.", bg: "#cbd5e1" },
+            { word: "Scientist", translation: "Científico", combo: "🔬", def: "A person who is studying or has expert knowledge of one or more of the natural or physical sciences.", bg: "#ccfbf1" },
+            { word: "Lawyer", translation: "Abogado", combo: "💼", def: "A professional person who practices law, gives legal advice, and represents clients in court.", bg: "#e2e8f0" },
+            { word: "Carpenter", translation: "Carpintero", combo: "🪵", def: "A person who builds or repairs wooden structures, furniture, and other wooden objects.", bg: "#ffedd5" },
+            { word: "Journalist", translation: "Periodista", combo: "📝", def: "A person who writes for newspapers, magazines, or news websites, or prepares news to be broadcast.", bg: "#fef3c7" }
+        ],
+        transport: [
+            { word: "Car", translation: "Coche", combo: "🚗", def: "A popular four-wheeled motor vehicle powered by an engine, designed for road transport.", bg: "#ffe4e6" },
+            { word: "Bicycle", translation: "Bicicleta", combo: "🚲", def: "A clean vehicle with two wheels placed inline, propelled entirely by foot pedals.", bg: "#dcfce7" },
+            { word: "Train", translation: "Tren", combo: "🚆", def: "A connected series of heavy railway carriages propelled rapidly by a strong locomotive.", bg: "#e2e8f0" },
+            { word: "Airplane", translation: "Avión", combo: "✈️", def: "A massive winged flying vehicle powered by jet engines to transport passengers worldwide.", bg: "#e0f2fe" },
+            { word: "Boat", translation: "Barco", combo: "⛵", def: "A small water vessel designed to glide across lakes or sea channels using sails or motors.", bg: "#ccfbf1" },
+            { word: "Bus", translation: "Autobús", combo: "🚌", def: "A large heavy-duty motor vehicle designed to transport multiple passengers on city roads.", bg: "#fef9c3" },
+            { word: "Motorcycle", translation: "Motocicleta", combo: "🏍️", def: "A powerful two-wheeled motor vehicle with a frame similar to a heavy bicycle.", bg: "#cbd5e1" },
+            { word: "Helicopter", translation: "Helicóptero", combo: "🚁", def: "An aircraft that gets lift and thrust from a set of overhead rotating blades.", bg: "#e0f2fe" },
+            { word: "Rocket", translation: "Cohete", combo: "🚀", def: "A powerful cylinder-shaped engine spacecraft designed to propel payloads into space.", bg: "#f3e8ff" },
+            { word: "Subway", translation: "Metro", combo: "🚇", def: "An electric underground railway network serving mass transit inside metropolitan areas.", bg: "#cbd5e1" },
+            { word: "Ferry", translation: "Transbordador", combo: "🛳️", def: "A merchant vessel used to carry passengers, and sometimes vehicles and cargo, across a body of water.", bg: "#e0f2fe" },
+            { word: "Scooter", translation: "Patinete", combo: "🛴", def: "A small light vehicle with two wheels, a steering bar, and a deck that you stand on.", bg: "#dcfce7" },
+            { word: "Cablecar", translation: "Teleférico", combo: "🚡", def: "A transport system where cabins hang from steel cables, used to go up steep mountains.", bg: "#f1f5f9" },
+            { word: "Ambulance", translation: "Ambulancia", combo: "🚑", def: "A specially equipped motor vehicle designed for carrying sick or injured people to a hospital.", bg: "#fee2e2" },
+            { word: "Spaceship", translation: "Nave espacial", combo: "🛸", def: "A manned vehicle or spacecraft designed for traveling or exploring outer space regions.", bg: "#f3e8ff" }
+        ]
+    };
+
+    let currentCategory = [];
+    let currentCardIndex = 0;
+    let totalStars = 0;
+    
+    let activeQuizItems = [];
+    let activeQuizIndex = 0;
+    let quizLives = 3;
+    let timerInterval = null;
+    let timeLeft = 30;
+    let streakCount = 0;
+    let activeQuizLevel = "easy";
+
+    // Variables de configuración de Avatar seleccionado
+    let selectedAvatarEmoji = "🦊";
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playSfx(type) {
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode); gainNode.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === 'success') {
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(523.25, now); osc.frequency.setValueAtTime(659.25, now + 0.1); osc.frequency.setValueAtTime(783.99, now + 0.2); osc.frequency.setValueAtTime(1046.50, now + 0.3);
+            gainNode.gain.setValueAtTime(0.15, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+            osc.start(now); osc.stop(now + 0.5);
+        } else if (type === 'fail') {
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(180, now); osc.frequency.linearRampToValueAtTime(70, now + 0.4);
+            gainNode.gain.setValueAtTime(0.15, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+            osc.start(now); osc.stop(now + 0.4);
+        }
+    }
+
+    // LLAMADAS API CON EXPONENTIAL BACKOFF
+    async function apiCallWithRetry(url, payload, retries = 5, delay = 1000) {
+        for (let i = 0; i < retries; i++) {
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (response.ok) return await response.json();
+            } catch (e) {}
+            await new Promise(res => setTimeout(res, delay));
+            delay *= 2;
+        }
+        throw new Error("API call failed.");
+    }
+
+    /* ================= GESTIÓN DEL AVATAR (ONBOARDING) ================= */
+    window.onload = function() {
+        if(localStorage.getItem('dark-theme') === 'true') {
+            document.body.classList.add('dark-theme');
+        }
+        
+        // Cargar estrellas de progreso
+        totalStars = parseInt(localStorage.getItem('totalStars')) || 0;
+        document.getElementById('score-count').innerText = totalStars;
+        document.getElementById('menu-stars').innerText = totalStars;
+
+        // Comprobación de perfil existente
+        const storedNickname = localStorage.getItem('userNickname');
+        const storedAvatar = localStorage.getItem('userAvatar');
+        const onboardingCompleted = localStorage.getItem('lingoup_onboarding_completed') === 'true';
+
+        buildOnboardingUI();
+
+        if (onboardingCompleted && storedNickname && storedAvatar) {
+            selectedAvatarEmoji = storedAvatar;
+            updateUserUIPresentation(storedNickname, storedAvatar);
+            
+            document.getElementById('onboarding-screen').style.display = "none";
+            document.getElementById('top-system-container').style.display = "flex";
+            document.getElementById('main-menu').style.display = "block";
+        } else {
+            document.getElementById('onboarding-screen').style.display = "block";
+            document.getElementById('top-system-container').style.display = "none";
+            document.getElementById('main-menu').style.display = "none";
+        }
+    }
+
+    function selectAvatar(emoji, element) {
+        playSfx('success');
+        selectedAvatarEmoji = emoji;
+        // Limpiar selecciones previas
+        const options = element.parentElement.querySelectorAll('.avatar-option');
+        options.forEach(opt => opt.classList.remove('selected'));
+        element.classList.add('selected');
+    }
+
+    /* CONSTRUIR INTERFAZ SIMPLIFICADA DE ONBOARDING */
+    function buildOnboardingUI() {
+        const baseAnimals = ['🦊', '🦁', '🐼', '🐨', '🐰', '🐯', '🐸', '🐱', '🐶', '🦄'];
+        
+        // Cuadrícula de animales del Onboarding
+        const onboardingBaseGrid = document.getElementById('onboarding-avatar-grid');
+        onboardingBaseGrid.innerHTML = '';
+        baseAnimals.forEach(emoji => {
+            const opt = document.createElement('div');
+            opt.className = `avatar-option ${emoji === selectedAvatarEmoji ? 'selected' : ''}`;
+            opt.innerText = emoji;
+            opt.onclick = () => selectAvatar(emoji, opt);
+            onboardingBaseGrid.appendChild(opt);
+        });
+
+        // Cuadrícula de animales del Modal de Edición
+        const editBaseGrid = document.getElementById('edit-avatar-grid');
+        editBaseGrid.innerHTML = '';
+        baseAnimals.forEach(emoji => {
+            const opt = document.createElement('div');
+            opt.className = `avatar-option ${emoji === selectedAvatarEmoji ? 'selected' : ''}`;
+            opt.id = `opt-edit-${emoji}`;
+            opt.innerText = emoji;
+            opt.onclick = () => selectAvatar(emoji, opt);
+            editBaseGrid.appendChild(opt);
+        });
+    }
+
+    /* DEFINICIÓN DE LA FUNCIÓN DE PRESENTACIÓN DE PERFIL */
+    function updateUserUIPresentation(nickname, avatar) {
+        // Cabecera del Menú Principal
+        const menuAvatar = document.getElementById('menu-avatar-badge');
+        const menuName = document.getElementById('menu-name-badge');
+        if (menuAvatar) menuAvatar.innerText = avatar;
+        if (menuName) menuName.innerText = nickname;
+
+        // Cabecera superior durante lecciones
+        const dashAvatar = document.getElementById('dash-avatar');
+        const dashName = document.getElementById('dash-name');
+        if (dashAvatar) dashAvatar.innerText = avatar;
+        if (dashName) dashName.innerText = nickname;
+    }
+
+    function saveOnboardingProfile() {
+        const inputName = document.getElementById('onboarding-nickname').value.trim();
+        if(!inputName) {
+            showToast("Please enter a nickname first!", "fb-error");
+            return;
+        }
+
+        // Guardar localmente de forma persistente
+        localStorage.setItem('userNickname', inputName);
+        localStorage.setItem('userAvatar', selectedAvatarEmoji);
+        localStorage.setItem('lingoup_onboarding_completed', 'true');
+
+        // Actualizar UI
+        updateUserUIPresentation(inputName, selectedAvatarEmoji);
+
+        playSfx('success');
+        confetti({ particleCount: 100, spread: 60, origin: { y: 0.6 } });
+
+        // Animación de transición hacia el Dashboard
+        document.getElementById('onboarding-screen').style.display = "none";
+        document.getElementById('top-system-container').style.display = "flex";
+        document.getElementById('main-menu').style.display = "block";
+    }
+
+    /* ================= MODAL EDITAR PERFIL INFINITAS VECES ================= */
+    function openProfileModal() {
+        playSfx('success');
+        const currentName = localStorage.getItem('userNickname') || "Learner";
+        const currentAvatar = localStorage.getItem('userAvatar') || "🦊";
+        
+        document.getElementById('edit-nickname-field').value = currentName;
+        selectedAvatarEmoji = currentAvatar;
+
+        // Limpiar y seleccionar el avatar activo
+        const options = document.querySelectorAll('#edit-avatar-grid .avatar-option');
+        options.forEach(opt => opt.classList.remove('selected'));
+        
+        const targetOption = document.getElementById(`opt-edit-${currentAvatar}`);
+        if(targetOption) targetOption.classList.add('selected');
+
+        document.getElementById('profile-edit-modal').style.display = "flex";
+    }
+
+    function closeProfileModal() {
+        playSfx('fail');
+        document.getElementById('profile-edit-modal').style.display = "none";
+    }
+
+    function saveProfileEdit() {
+        const updatedName = document.getElementById('edit-nickname-field').value.trim();
+        if(!updatedName) {
+            showToast("Please enter a nickname!", "fb-error");
+            return;
+        }
+
+        localStorage.setItem('userNickname', updatedName);
+        localStorage.setItem('userAvatar', selectedAvatarEmoji);
+
+        // Actualizar UI en ambos lados
+        updateUserUIPresentation(updatedName, selectedAvatarEmoji);
+
+        playSfx('success');
+        confetti({ particleCount: 50, spread: 40, origin: { y: 0.6 } });
+        document.getElementById('profile-edit-modal').style.display = "none";
+    }
+
+
+    /* ================= INTEGRACIÓN DE AI TUTOR OPTIMIZADO ================= */
+    function toggleTutorDrawer() {
+        const drawer = document.getElementById('ai-tutor-drawer');
+        drawer.classList.toggle('open');
+    }
+
+    async function sendMsgToTutor() {
+        const input = document.getElementById('tutor-user-input');
+        const query = input.value.trim();
+        if(!query) return;
+
+        appendChatBubble(query, 'student');
+        input.value = "";
+
+        const currentWord = currentCategory[currentCardIndex]?.word || "English";
+        
+        // SÚPER INSTRUCCIÓN DE IA: Forzamos la desactivación absoluta de Markdown, negritas y caracteres especiales
+        const promptSystem = `You are LingoUp's expert bilingual AI tutor. You must immediately answer ANY English language question, including grammar, translations, pronunciation tips, or slang. If applicable, relate it to the current vocabulary word: "${currentWord}". Keep your answers friendly, fast, and extremely clear.
+IMPORTANT: You MUST write your response in beautiful, clean plain text. Do NOT use any Markdown syntax. Do NOT use hashtags (#), asterisks (*), pluses (+), dashes (-), or backticks (\`) for headers, lists, bold text, or code. Use simple newlines and natural spacing to organize your thoughts so it is clean to read inside a tiny chat window.`;
+
+        const loadingBubble = appendChatBubble("Tutor is typing...", 'tutor');
+
+        try {
+            const urlEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: query }] }],
+                systemInstruction: { parts: [{ text: promptSystem }] }
+            };
+
+            const data = await apiCallWithRetry(urlEndpoint, payload);
+            let textResponse = data.candidates?.[0]?.content?.parts?.[0]?.text || "I apologize, could you rephrase that question?";
+            
+            // LIMPIEZA DE FALLBACK ADICIONAL: Eliminamos mediante expresiones regulares cualquier símbolo Markdown residual
+            textResponse = textResponse.replace(/[#*`+]/g, '');
+            
+            loadingBubble.innerText = textResponse;
+        } catch (error) {
+            // Imprime el error exacto para ayudar al desarrollador en el diagnóstico
+            loadingBubble.innerText = `Error: ${error.message || "Connection lost. Please try again."}`;
+        }
+    }
+
+    function appendChatBubble(text, sender) {
+        const box = document.getElementById('tutor-chat-box');
+        
+        // Creación del contenedor de la fila de chat
+        const row = document.createElement('div');
+        row.className = `chat-row row-${sender}`;
+
+        // Creación del globo de texto
+        const bubble = document.createElement('div');
+        bubble.className = `chat-bubble bubble-${sender}`;
+        bubble.innerText = text;
+
+        // Creación del avatar externo
+        const avatarSpan = document.createElement('div');
+        avatarSpan.className = 'chat-avatar-outside';
+
+        if (sender === 'student') {
+            const activeAvatar = localStorage.getItem('userAvatar') || '🦊';
+            avatarSpan.innerText = activeAvatar;
+            row.appendChild(bubble);
+            row.appendChild(avatarSpan); // El avatar sale por FUERA al lado derecho
+        } else {
+            avatarSpan.innerText = '👩‍🏫';
+            row.appendChild(avatarSpan); // El avatar del tutor sale por FUERA al lado izquierdo
+            row.appendChild(bubble);
+        }
+        
+        box.appendChild(row);
+        box.scrollTop = box.scrollHeight;
+        return bubble;
+    }
+
+    function handleTutorKeyPress(e) {
+        if(e.key === 'Enter') sendMsgToTutor();
+    }
+
+    /* ================= MÓDULO DE ESTUDIO ================= */
+    function startStudyModule(key) {
+        document.getElementById('main-menu').style.display = "none";
+        document.getElementById('top-bar').style.display = "flex";
+        document.getElementById('timer-box').style.display = "none";
+        document.getElementById('lives-display').style.display = "none";
+        
+        currentCategory = dataset[key];
+        currentCardIndex = 0;
+        document.getElementById('study-box').style.display = "block";
+
+        document.getElementById('open-tutor-btn').onclick = toggleTutorDrawer;
+
+        renderStudyCard();
+    }
+
+    function renderStudyCard() {
+        const item = currentCategory[currentCardIndex];
+        document.getElementById('study-title').innerText = `${currentCardIndex + 1}. ${item.word}`;
+        document.getElementById('study-trans').innerText = item.translation;
+        document.getElementById('study-def').innerText = item.def;
+        
+        const imgCont = document.getElementById('study-img');
+        imgCont.innerHTML = item.combo;
+        imgCont.style.background = item.bg;
+
+        document.getElementById('study-voice-btn').onclick = () => speak(item.word);
+        
+        const percent = ((currentCardIndex + 1) / currentCategory.length) * 100;
+        document.getElementById('p-bar').style.width = `${percent}%`;
+        updateBackgroundFluid(item.bg);
+    }
+
+    function changeStudyCard(dir) {
+        currentCardIndex += dir;
+        if(currentCardIndex >= currentCategory.length) {
+            goToMenu();
+            return;
+        } else if(currentCardIndex < 0) {
+            currentCardIndex = currentCategory.length - 1;
+        }
+        renderStudyCard();
+    }
+
+    /* ================= MOTORES DE QUIZ POR NIVELES ================= */
+    function startQuizLevel(level) {
+        activeQuizLevel = level;
+        let pool = [];
+        Object.values(dataset).forEach(cat => pool.push(...cat));
+        pool.sort(() => Math.random() - 0.5);
+
+        let qty = level === 'hard' ? 8 : 5;
+        setupQuizArena(pool.slice(0, qty));
+    }
+
+    function startChallengeMode() {
+        activeQuizLevel = 'challenge';
+        let pool = [];
+        Object.values(dataset).forEach(cat => pool.push(...cat));
+        pool.sort(() => Math.random() - 0.5);
+        setupQuizArena(pool.slice(0, 10));
+    }
+
+    function setupQuizArena(items) {
+        document.getElementById('main-menu').style.display = "none";
+        document.getElementById('top-bar').style.display = "flex";
+        document.getElementById('lives-display').style.display = "flex";
+        
+        // Limpiar cualquier botón temporal de continuación previo
+        const oldBtn = document.getElementById('temp-next-quiz-btn');
+        if(oldBtn) oldBtn.remove();
+        
+        document.getElementById('quiz-reveal-btn').style.display = "block";
+
+        activeQuizItems = items;
+        activeQuizIndex = 0;
+        quizLives = 3;
+        streakCount = 0;
+        document.getElementById('streak-banner').style.display = "none";
+        updateHeartsDisplay();
+        
+        document.getElementById('quiz-box').style.display = "block";
+        renderQuizStep();
+    }
+
+    function renderQuizStep() {
+        if(activeQuizIndex >= activeQuizItems.length) {
+            endQuizGame(true);
+            return;
+        }
+
+        const item = activeQuizItems[activeQuizIndex];
+        const badge = document.getElementById('quiz-mode-badge');
+        const radar = document.getElementById('radar-component');
+        const write = document.getElementById('write-component');
+
+        document.getElementById('audio-wave-anim').style.display = "none";
+        document.getElementById('quiz-reveal-btn').style.display = "block";
+
+        // CONFIGURACIÓN DE NIVELES FLUIDA Y DIRIGIDA
+        if (activeQuizLevel === 'easy') {
+            badge.innerText = "🟢 Level 1: Visual Spelling";
+            badge.style.background = "#10b981";
+            document.getElementById('quiz-def-hint').innerText = `What is the name of this in English? (Spanish Hint: ${item.translation})`;
+            document.getElementById('quiz-emoji-hint').innerText = item.combo; // EMOJI VISIBLE EN FÁCIL
+            
+            radar.style.display = "none";
+            write.style.display = "block";
+            setupWriteTrigger(item.word.toLowerCase());
+            stopTimer();
+
+        } else if (activeQuizLevel === 'medium') {
+            badge.innerText = "🟡 Level 2: Voice Phonetics";
+            badge.style.background = "#f59e0b";
+            document.getElementById('quiz-def-hint').innerText = item.def;
+            document.getElementById('quiz-emoji-hint').innerText = "❓"; // EMOJI OCULTO
+            
+            radar.style.display = "flex";
+            write.style.display = "none";
+            document.getElementById('giant-microphone').onclick = () => startVoiceRecognition(item.word.toLowerCase());
+            document.getElementById('listening-state-text').innerText = "Tap Mic & Speak the concept";
+            stopTimer();
+
+        } else {
+            const isSpeakMode = Math.random() > 0.5;
+            badge.innerText = activeQuizLevel === 'hard' ? "🔴 Level 3: Survival Mix" : "🔥 Ultra Challenge";
+            badge.style.background = "#ef4444";
+            
+            if(isSpeakMode) {
+                document.getElementById('quiz-def-hint').innerText = item.def;
+                document.getElementById('quiz-emoji-hint').innerText = "❓";
+                radar.style.display = "flex";
+                write.style.display = "none";
+                document.getElementById('giant-microphone').onclick = () => startVoiceRecognition(item.word.toLowerCase());
+                document.getElementById('listening-state-text').innerText = "Speed Voice! Speak English";
+            } else {
+                document.getElementById('quiz-def-hint').innerText = `Spell the correct concept in English (Spanish Hint: ${item.translation})`;
+                document.getElementById('quiz-emoji-hint').innerText = "❓";
+                radar.style.display = "none";
+                write.style.display = "block";
+                setupWriteTrigger(item.word.toLowerCase());
+            }
+            startQuizTimer();
+        }
+
+        const percent = ((activeQuizIndex + 1) / activeQuizItems.length) * 100;
+        document.getElementById('p-bar').style.width = `${percent}%`;
+        updateBackgroundFluid(item.bg);
+    }
+
+    function setupWriteTrigger(correctWord) {
+        const inputField = document.getElementById('game-write-input');
+        inputField.value = "";
+        inputField.focus();
+        
+        inputField.onkeypress = (e) => {
+            if(e.key === 'Enter') {
+                verifySpellingAnswer(correctWord);
+            }
+        };
+
+        document.getElementById('game-write-verify').onclick = () => verifySpellingAnswer(correctWord);
+    }
+
+    function verifySpellingAnswer(correctWord) {
+        const inputField = document.getElementById('game-write-input');
+        if(inputField.value.toLowerCase().trim() === correctWord) {
+            handleQuizSuccess();
+        } else {
+            handleQuizFailure();
+        }
+    }
+
+    /* ================= ADICIÓN DE PISTA INTERACTIVA EN RETOS (CHALLENGES) ================= */
+    function getQuizHint() {
+        if (quizLives <= 1) {
+            showToast("❌ ¡No tienes suficientes vidas para una pista!", "fb-error");
+            return;
+        }
+
+        playSfx('fail'); // Generar el tono de cobro/penalización
+        quizLives--;
+        updateHeartsDisplay();
+
+        const item = activeQuizItems[activeQuizIndex];
+        const hintTextDiv = document.getElementById('quiz-hint-text');
+        const hintBtn = document.getElementById('quiz-hint-btn');
+
+        let hint = "";
+        // Detectamos dinámicamente si estamos en el componente de escritura o de voz
+        const isWriteMode = document.getElementById('write-component').style.display === "block";
+
+        if (isWriteMode) {
+            const firstLetter = item.word.charAt(0).toUpperCase();
+            const wordLength = item.word.length;
+            hint = `💡 Pista: Empieza con "${firstLetter}" y tiene ${wordLength} letras.`;
+        } else {
+            // Modo voz: Revelamos el emoji real que estaba oculto y damos traducción
+            document.getElementById('quiz-emoji-hint').innerText = item.combo;
+            hint = `💡 Pista: En español significa "${item.translation}".`;
+        }
+
+        hintTextDiv.innerText = hint;
+        hintTextDiv.style.display = "block";
+        hintBtn.style.display = "none"; // Ocultamos el botón para limitar a una pista por reto
+
+        showToast("🔍 ¡Pista revelada! -1 Vida", "fb-error");
+
+        if (quizLives <= 0) {
+            endQuizGame(false);
+        }
+    }
+
+    /* ================= DETENCIÓN DE TEMPORIZADOR ================= */
+    function stopTimer() {
+        clearInterval(timerInterval);
+        document.getElementById('timer-box').style.display = "none";
+    }
+
+    /* ================= ACCIÓN REVELAR RESPUESTA DURANTE QUIZ ================= */
+    function revealQuizAnswer() {
+        playSfx('fail');
+        clearInterval(timerInterval);
+        const item = activeQuizItems[activeQuizIndex];
+
+        // Revelamos el emoji y mostramos la palabra correcta en inglés y español
+        document.getElementById('quiz-emoji-hint').innerText = item.combo;
+        
+        document.getElementById('quiz-def-hint').innerHTML = `
+            <div style="font-size: 1.15rem; font-weight: 800; color: var(--accent); margin-bottom: 6px;">
+                Answer: <span style="text-decoration: underline; text-transform: uppercase;">${item.word}</span> (${item.translation})
+            </div>
+            <div style="opacity: 0.9; font-size: 0.9rem;">${item.def}</div>
+        `;
+
+        // Ocultar componentes de interacción y pista temporalmente
+        document.getElementById('radar-component').style.display = "none";
+        document.getElementById('write-component').style.display = "none";
+        document.getElementById('quiz-reveal-btn').style.display = "none";
+        document.getElementById('quiz-hint-btn').style.display = "none";
+        document.getElementById('quiz-hint-text').style.display = "none";
+
+        showToast(`Revealed: ${item.word}`, 'fb-error');
+
+        // Penalizar restando una vida por revelar la respuesta
+        quizLives--;
+        updateHeartsDisplay();
+
+        // Resetear racha
+        streakCount = 0;
+        document.getElementById('streak-banner').style.display = "none";
+
+        // Crear dinámicamente un botón de continuar
+        const nextBtn = document.createElement('button');
+        nextBtn.className = "back-verify-btn";
+        nextBtn.id = "temp-next-quiz-btn";
+        nextBtn.innerText = "Continue ▶";
+        nextBtn.style.background = "#10b981";
+        nextBtn.style.width = "100%";
+        nextBtn.style.marginTop = "15px";
+        
+        nextBtn.onclick = () => {
+            nextBtn.remove();
+            document.getElementById('quiz-reveal-btn').style.display = "block";
+            document.getElementById('quiz-hint-btn').style.display = "inline-flex";
+            
+            if(quizLives <= 0) {
+                endQuizGame(false);
+            } else {
+                activeQuizIndex++;
+                renderQuizStep();
+            }
+        };
+        document.getElementById('quiz-card-shake-layer').appendChild(nextBtn);
+    }
+
+    function startQuizTimer() {
+        clearInterval(timerInterval);
+        timeLeft = 30;
+        document.getElementById('timer-box').style.display = "flex";
+        document.getElementById('timer-count').innerText = timeLeft;
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer-count').innerText = timeLeft;
+            if(timeLeft <= 0) {
+                clearInterval(timerInterval);
+                handleQuizFailure();
+            }
+        }, 1000);
+    }
+
+    function startVoiceRecognition(correctWord) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if(!SpeechRecognition) {
+            showToast("Voice recognition unsupported on this browser.", "fb-error");
+            return;
+        }
+        const rec = new SpeechRecognition();
+        rec.lang = 'en-US';
+        
+        document.getElementById('audio-wave-anim').style.display = "flex";
+        document.getElementById('listening-state-text').innerText = "🎙️ Listening to you...";
+        rec.start();
+
+        rec.onresult = function(e) {
+            document.getElementById('audio-wave-anim').style.display = "none";
+            const speech = e.results[0][0].transcript.toLowerCase().trim();
+            if(speech.includes(correctWord)) {
+                handleQuizSuccess();
+            } else {
+                handleQuizFailure();
+            }
+        };
+        rec.onerror = () => {
+            document.getElementById('audio-wave-anim').style.display = "none";
+            handleQuizFailure();
+        };
+    }
+
+    function handleQuizSuccess() {
+        clearInterval(timerInterval);
+        playSfx('success');
+        streakCount++;
+        if(streakCount >= 3) document.getElementById('streak-banner').style.display = "block";
+
+        let prize = streakCount >= 3 ? 2 : 1;
+        totalStars += prize;
+        document.getElementById('score-count').innerText = totalStars;
+        localStorage.setItem('totalStars', totalStars);
+
+        document.getElementById('quiz-emoji-hint').innerText = activeQuizItems[activeQuizIndex].combo;
+        showToast(`🎉 Correct! (+${prize} Stars)`, 'fb-success');
+        confetti({ particleCount: 50, spread: 40, origin: { y: 0.6 } });
+
+        setTimeout(() => {
+            activeQuizIndex++;
+            renderQuizStep();
+        }, 1500);
+    }
+
+    function handleQuizFailure() {
+        clearInterval(timerInterval);
+        playSfx('fail');
+        streakCount = 0;
+        document.getElementById('streak-banner').style.display = "none";
+        
+        const layer = document.getElementById('quiz-card-shake-layer');
+        layer.classList.add('shake');
+        setTimeout(() => layer.classList.remove('shake'), 400);
+
+        showToast("❌ Oops! Try again.", 'fb-error');
+        quizLives--;
+        updateHeartsDisplay();
+
+        if(quizLives <= 0) {
+            endQuizGame(false);
+        } else {
+            if (activeQuizLevel === 'hard' || activeQuizLevel === 'challenge') startQuizTimer();
+        }
+    }
+
+    function updateHeartsDisplay() {
+        let hearts = "";
+        for(let i=0; i<quizLives; i++) hearts += "❤️ ";
+        document.getElementById('lives-display').innerText = hearts || "💀";
+    }
+
+    function showToast(msg, className) {
+        const toast = document.getElementById('global-feedback');
+        if (toast) {
+            toast.innerText = msg;
+            toast.className = `feedback-overlay ${className}`;
+            toast.style.display = "block";
+            setTimeout(() => toast.style.display = "none", 2000);
+        }
+    }
+
+    function endQuizGame(success) {
+        clearInterval(timerInterval);
+        document.getElementById('quiz-box').style.display = "none";
+        document.getElementById('victory-panel').style.display = "block";
+        
+        const icon = document.getElementById('victory-icon');
+        const head = document.getElementById('victory-headline');
+        const txt = document.getElementById('victory-text');
+
+        if(success) {
+            icon.innerText = "🏆"; head.innerText = "Quiz Mastered!"; txt.innerText = "Splendid job! You completed all questions in this set.";
+            confetti({ particleCount: 120, spread: 70 });
+        } else {
+            icon.innerText = "💀"; head.innerText = "Defeat"; txt.innerText = "You ran out of lives. Review the words in the Study Lab!";
+        }
+    }
+
+    /* ================= UTILITIES ================= */
+    function speak(word) {
+        if('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(word);
+            u.lang = 'en-US'; u.rate = 0.85;
+            window.speechSynthesis.speak(u);
+        }
+    }
+
+    function updateBackgroundFluid(bgColor) {
+        if(document.body.classList.contains('dark-theme')) {
+            document.body.style.background = ""; // Forzar que use la variable CSS en modo noche
+            return;
+        }
+        document.body.style.background = `linear-gradient(135deg, ${bgColor} 0%, #ffffff 100%)`;
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('dark-theme');
+        localStorage.setItem('dark-theme', document.body.classList.contains('dark-theme'));
+        const isDark = document.body.classList.contains('dark-theme');
+        
+        if (isDark) {
+            document.body.style.background = ""; // Clear inline styles
+        } else {
+            const currentItem = currentCategory[currentCardIndex];
+            if(currentItem) {
+                updateBackgroundFluid(currentItem.bg);
+            } else {
+                document.body.style.background = "var(--bg-gradient)";
+            }
+        }
+    }
+
+    function goToMenu() {
+        clearInterval(timerInterval);
+        document.getElementById('study-box').style.display = "none";
+        document.getElementById('quiz-box').style.display = "none";
+        document.getElementById('victory-panel').style.display = "none";
+        document.getElementById('top-bar').style.display = "none";
+        
+        // Cerrar tutor si está abierto
+        document.getElementById('ai-tutor-drawer').classList.remove('open');
+
+        // Limpiar botones dinámicos del Quiz de la sesión previa
+        const oldBtn = document.getElementById('temp-next-quiz-btn');
+        if(oldBtn) oldBtn.remove();
+
+        document.getElementById('onboarding-screen').style.display = "none";
+        document.getElementById('top-system-container').style.display = "flex";
+        document.getElementById('main-menu').style.display = "block";
+        document.body.style.background = ""; // Forzar fondos genéricos
+        document.getElementById('score-count').innerText = totalStars;
+        document.getElementById('menu-stars').innerText = totalStars;
+        
+        updateUserUIPresentation(localStorage.getItem('userNickname'), selectedAvatarEmoji);
+    }
+</script>
+</body>
+</html>
